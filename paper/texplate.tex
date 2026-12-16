@@ -35,11 +35,18 @@
 %%%%%%%%%% Suppress Date
 \date{}
 %%%%%%%%%% Title
-\title{Title}
+\title{Optimal Assaying for Modeling Viral Kinetics}
 \maketitle
 %%%%%%%%%% Abstract
 \begin{abstract}
-abstract
+Viral kinetics models are essential tools for management of infectious diseases, in both clinical and public health settings. 
+During the COVID-19 pandemic, the data resulting from high-frequency testing enabled advances in viral kinetics modeling, informing both the management of SARS-CoV-2 and future modeling endeavors.
+Such data is difficult and costly to obtain, so without an essential surveillance motivation, it is unlikely that such gold-standard data will be collected.
+We propose a reduced-cost approach to fitting viral kinetics models.
+The approach proceeds in two phases: an infection discovery phase, where infected individuals are identified, and an adaptive fitting phase, where assaying and fitting is performed iteratively using a greedy maximum-entropy algorithm.
+We evaluate our approach using both analytical bounds and computational experiments.
+Our findings can be used to design studies around a variety of infectious disease-related questions at a greatly reduced cost.
+
 \end{abstract}
 %%%%%%%%%% Content
 
@@ -51,7 +58,7 @@ abstract
     %%%
      %
 
-\section{Background}
+\section{Introduction}
 \label{sec-intro}
 
 Viral kinetics, changes in the concentration of virus within an infected individual over time, were first modeled in the 1990s, for the study of HIV \cite{perelson1996hiv}.
@@ -59,26 +66,28 @@ Since then, viral kinetics (VK) models have proved useful for a variety of tasks
 VK modeling can be used to address clinical questions, such as explaining why recipients of a new hepatitis C treatment exhibited high rates of drug-resistance \cite{rong2012modeling}, as well as epidemiological questions, such as determining optimal testing and isolation strategies for population-level management of SARS-CoV-2 \cite{kissler2021viral}.  
 Modeling viral kinetics also allows us to understand how infections with the same virus might vary depending on factors such as the variant \cite{russell2024combined}, the vaccination status of the host \cite{ke2022longitudinal}, whether the host has been infected before \cite{kissler2023viral}, and demographic characteristics of the host, such as age \cite{russell2024combined}.
 
-A fundamental challenge of building VK models is the amount and type of data needed, and the cost associated with collecting it.
-If too few samples are collected, the model will struggle to accurately estimate the dynamics of viral concentration, producing poor estimates of epidemiological parameters.
-Collecting large numbers of samples presents its own challenges, increasing discomfort for subjects and incurring high costs for the investigator \cite{canini2011viral}.   
+A fundamental challenge in modeling VK is the amount and type of data needed, and the cost associated with collecting it.
+If too few specimens are collected, the model will struggle to accurately estimate the dynamics of viral concentration, which results in poorly estimated models and inaccurate guidance in applications.
+However, collecting large numbers of specimens presents its own challenges, increasing discomfort for subjects and incurring high costs for the investigators and funders \cite{canini2011viral}.   
 
-Data for fitting VK models may be collected via a challenge study or from naturally occurring infections.
-Challenge studies produce high-quality data, but typically use a controlled dose of a less agressive strain of the pathogen being studied, and are not carried out for newly emergent pathogens.
-Serial sampling after symptom onset or a positive test result captures naturally occurring infections.
-The participants in serial sampling either have confirmed cases prior to recruitment or share a household with someone who has a confirmed case.
-Studying the former set of participants, called a reactive clinical cohort, results in data with systematically undersampled proliferation phases.
-Sampling from the latter group, a case-ascertained household cohort, can produce data that captures the proliferation phase, but still conditions on the fact that the index case experienced a severe enough infection to seek care, biasing down-the-line analysis.
-Naturally ocurring infections can also be captured by sampling from a community-based longitudinal cohort, a group of individuals from a shared community who are sampled repeatedly over an extended period of time with the intention of capturing complete infections as they occur.
-This approach, as it has been implemented thus far [CITE], has the highest sampling and assaying costs, recording viral concentrations from all participants at a high frequency over an extended period of time.
-Though this approach has been costly, it has also produced excellent data for building VK models [CITE].
-
+Data for fitting VK models may be collected via challenge studies or from naturally occurring infections.
+Challenge studies produce high-quality data, but typically use a controlled dose of a less aggressive strain of the pathogen being studied, and are not carried out for newly emergent pathogens.
+Naturally occurring infections can be captured via serial sampling.
+Serial sampling is performed on a reactive clinical cohort, a case-ascertained household cohort, or a community-based longitudinal cohort.
+Reactive clinical cohorts produce data with systematically undersampled proliferation phases.
+Case-ascertained household cohorts produce data that captures the proliferation phase, but still conditions on the fact that the index case experienced a severe enough infection to seek care, biasing down-the-line analysis.
+Community-based longitudinal cohorts are costly, but produce excellent data for building VK models \cite{singanayagam2022community}.
 Gold-standard data for VK modeling emerged as a result of surveillance efforts during the SARS-CoV-2 pandemic, enabling an influx of VK modeling research which was crucial to improving understanding of the pathogen and making public health recommendations \cite{singanayagam2022community,kissler2021viral,ke2022longitudinal}.
-This data was collected from community-based longitudinal cohorts.
+This data was collected from community-based longitudinal cohorts and occupational health programs.
 Existing data that has been collected from as many participants and with as much frequency as the COVID-era data is rare.
-We aim to build VK models that are as accurate as those built on the extensive COVID surveillance data — without requiring costly data collection.
-Optimal design for VK modeling has been explored in previous work — Canini and Carrat investigated the optimal number of participants, number of samples per participant, and temporal distribution of these samples for fitting a mechanistic model of influenza \cite{canini2011viral}.
-Han and Chaloner analytically prove sampling times for the most precise parameter estimates of exponential decay models, highlighting their applicability for viral kinetics modeling \cite{han2003d}.
+
+The challenges with data collection, and the advances that have been acheived when such data was in abundance, have raised a key question: how much data is actually necessary to fit a model of viral kinetics?
+Some progress on this question has already been made.
+The optimal number of participants, number of specimens per participant, and temporal distribution of these specimens for fitting a mechanistic model of influenza are given in \cite{canini2011viral}.
+The optimal specimen collection times for the most precise parameter estimates of exponential decay models, which are useful for VK, have been analytically proved \cite{han2003d}.
+We note that the amount of assaying required for fitting a model of VK depends on the modeling approach itself.
+Therefore, the aim of this project is to propose an approach to VK modeling that uses optimization and active learning to acheive results paralleling models built on the extensive COVID surveillance data — at a fraction of the cost.
+This approach can be used to repurpose a set of specimens that have already been collected, but it also provides guidance on the specimen collection and assaying efforts for future VK research.
 
 % To optimally identify infections in a population, our approach employs sample pooling. 
 % Sample pooling was first proposed by Robert Dorfman as a strategy for syphilis screening in the United States military during World War II. 
@@ -90,59 +99,20 @@ Han and Chaloner analytically prove sampling times for the most precise paramete
 % Though Dorfman's design was never employed during the war, it has proved useful since then for providing diagnostic results using less reagant and with a faster turnaround time, as well as reducing the cost associated with obtaining population-level prevelance estimates \cite{grobe2021sample}.
 
 We propose an adaptive approach to fitting a generalized phenomonological model of viral kinetics that is optimal with respect to number of assays used.
+Our adaptive assaying approach assumes specimen collection occurs at regular intervals (e.g. daily) from a longitudinal cohort.
+The approach therfore reduces assaying costs greatly \vlr{[give numbers once we have new figs]}, while keeping specimen collection costs fixed.
+The case of a constrained specimen collection budget is also considered; we show that some VK questions can be answered when specimens are collected only every 15 days.
+
+\section{Study Design and Optimized Assay Approaches}
+We propose an adaptive approach to fitting a generalized phenomonological model of viral kinetics that is optimal with respect to number of assays used.
 This approach consists of three main stages.
-In the first stage, we use pooling to indentify individuals in the cohort who do not experience infection with the pathogen of interest during the window of sampling.
+In the first stage, we use pooling to indentify individuals in the cohort who do not experience infection with the pathogen of interest during the window of specimen collection.
 In the second stage, we use prior knowledge of typical infection durations to efficiently find infections in particpant-time space.
 In the third stage, we use an entropy-maximization approach to adaptively fit a phenomonological VK model, maximizing information gain while minimizing assay costs.
 We fit a piecewise linear model of VK with parameters drawn from a Bayesian hierarchical model, an approach which has been used to model viral kinetics in work on SARS-CoV-2 \cite{kissler2023viral} and has recently been extended for modeling of other viruses \cite{eales2026modeling, sauter2026roles}.
 
-\section{Parameterization}
-The typical output of a quantitative polymerase chain reaction (PCR) assay is the cycle threshold.
-The cycle threshold (Ct) of a sample is the number of amplification cycles needed for the virus to be detected.
-
-We seek to model the viral RNA concentration of samples over time.
-Viral RNA concentration can be used to describe or estimate information like viral load and infectiousness  \cite{tom2020interpret}.
-The cycle threshold of a sample is roughly the negative logarithm of the viral RNA concentration.
-The limit of detection (LOD) of an assay is the viral RNA concentration below which samples will be identified as negative.
-For many infectious agents, viral RNA concentration increases during proliferation and decreases during clearance approximately exponentially.
-This corresponds to a two-phase linear model of Ct with negative slope during proliferation and positive slope during clearance.
-For simplicity, we model the value of the positive logarithm of viral RNA concentration over time.
-However, this value can easily be converted to the cycle threshold or the concentration of viral RNA.
-
-Our viral kinetics models will specify the value of $\omega$ (the logarithm of the amount by which viral RNA concentration exceeds zero) over time $t$.
-When the viral RNA concentration is less than the LOD, $\omega$ is equal to 0.
-Letting $\omega$ be the difference of viral concentration and LOD allows us to omit LOD from our equations.
-
-Observed values of $\omega$ increase linearly with $t$ until a peak value is reached and then decrease linearly with $t$.
-Two-phase (or segmented) regression can be used to fit models to data of this shape.
-A traditional parameterization of the two-phase linear model uses four parameters, a y-intercept $\alpha$, two slopes $\beta_1$ and $\beta_2$, and a breakpoint $\psi$ that specifies the time of peak concentration.
-When modeling viral kinetics, the value of $\alpha$ is simply equal to the LOD, so that $t = 0$ is the beginning of detectable infection.
-The equation for $\omega$ is
-\begin{equation*}
-    \omega(t) = \beta_1 t + \beta_2 t \mathbbm{1}\{t > \psi\}.
-\end{equation*}
-
-The two-phase linear model (sometimes called the ``tent function'') only learns from positive values.
-If the infected period is densely sampled, this may be an appropriate choice of parameterization.
-However, when we have only a small number of samples from the infected period, negative assay results can provide valueable information (as we will see in Section \ref{?}) 
-
-For empirical data, $\omega$ values are shaped like a tent only during detectable infection, outside of which they are all 0.
-The following model accounts for the pre- and post-infection periods:
-\begin{equation}\label{eqn:calendar-witch}
-    \omega(t) =
-        \begin{cases}
-            0 & t < \psi_1 \\
-            (t - \psi_1) \frac{V}{\psi_2 - \psi_1} & \text{if } \psi_1 \leq t < \psi_2 \\
-            V - (t - \psi_2) \frac{V}{\psi_3 - \psi_2}   & \text{if } \psi_2 \leq t < \psi_3 \\
-            0 & \psi_3 \leq t.
-        \end{cases}
-\end{equation}
-The three $\psi$ parameters are used to indicate the boundaries of the pre-infection period, the proliferation phase, the clearance phase, and the post-infection period.
-This parameterization enables learning from negative test results, but the parameters are not interchangeable over an ensemble of infections.
-For instance, if we fit two empirical trajectories to Equation \ref{eqn:calendar-witch} that are identical, but occured over different time periods, the values of the $\psi$ parameters would be different for each.
-
-We therefore change our parameterization so that for all infections, the time of peak viral load is 0.
-Then the model is given by
+We model the positive logarithm of viral RNA concentration over time.
+This measurement of viral RNA concentration is given by 
 \begin{equation}\label{eqn:reindex-witch}
     \omega(t) =
         \begin{cases}
@@ -152,9 +122,10 @@ Then the model is given by
             0 & \Delta_c \leq t.
         \end{cases}
 \end{equation}
-Here, $\Delta_p$ is the duration of the proliferation phase and $\Delta_c$ is the duration of the clearance phase.
-This is the parameterization we employ.
-Figure \ref{fig:witch} illustrates this parameterization.
+Here, $\Delta_p$ is the duration of the proliferation phase, $\Delta_c$ is the duration of the clearance phase, $V$ is the peak logged viral RNA concentration, and $t$ is time, relative to the time of peak viral load.
+Figure \ref{fig:witch} illustrates this parameterization and a plate diagram for the Bayesian hierarchical model (BHM) is given by Figure \ref{fig:bhm}.
+Our chosen parameterization acheives the key aims of invariance to date of sample collection and learning from both positive and negative assay results.
+Detailed information on parameterization choice is available in Appendix \ref{appendix:parameterization}.
 
 \begin{figure}
     \centering 
@@ -162,41 +133,33 @@ Figure \ref{fig:witch} illustrates this parameterization.
     \caption{The function $\omega(t)$.}\label{fig:witch}
 \end{figure}
 
-A plate diagram for our Bayesian hierarchical model (BHM) is given by Figure \ref{fig:bhm}.
-In this BHM, each infection $i$ has its own parameters $V^{(i)}$, $\Delta_p^{(i)}$, and $\Delta_c^{(i)}$, each of which is drawn from a population-level distribution with center and spread $\mu$ and $\sigma$.
-The population-level distributions are positive and non-centered.
-An observation from an infection at time $t$ is drawn from a normal distribution centered at $\omega(t)$ with standard deviation $\sigma_\epsilon$.
-Each infection also has a parameter $\psi^{(i)}$ which is used to reindex the data so that it is approximately centered at the peak of the infection.
-For each infection, $\psi^{(i)}$ is drawn from a distribution that is weakly centered at the midpoint of the infected window of record.
-Detailed information on the distributions of each parameter is available in Appendix \ref{appendix:parameterization}.
-
-
 \begin{figure}
     \centering 
     \includegraphics[width=1\textwidth]{plate_diagram_witch.pdf}
     \caption{The Bayesian hierarchical model.}\label{fig:bhm}
 \end{figure}
 
-\section{Study Design and Optimized Assay Approaches}
-We develop methods for fitting a viral kinetics model given a set of  samples collected from $\numpeople$ individuals over $\numdays$ days.
-These samples can be arranged into an $\numpeople$ by $\numdays$ matrix $\samplematrix$, where an entry $\samplematrixentry_{i,j}$ is the sample collected from participant $i$ on day $j$.
+
+
+We develop methods for fitting a viral kinetics model given a set of  specimens collected from $\numpeople$ individuals over $\numdays$ days.
+These specimens can be arranged into an $\numpeople$ by $\numdays$ matrix $\samplematrix$, where an entry $\samplematrixentry_{i,j}$ is the specimen collected from participant $i$ on day $j$.
 We say that $\samplematrixentry_{i,j} > 0$ if individual $i$ had viral RNA concentration above the limit of detection (LOD) of our assay on day $j$.
 Otherwise, $\samplematrixentry_{i,j} = 0$. 
-Observing the value of an entry in the matrix amounts to assaying the corresponding sample.
+Observing the value of an entry in the matrix amounts to assaying the corresponding specimen.
 
 Data of this kind might emerge in a variety of ways.
-Samples originally collected for a study focusing on one pathogen can be arranged into this format and used to fit a model of another pathogen.
-\vlr{(Need another example of where this data might come from.)}
-Of course, researchers might collect samples from a population with the express purpose of employing the assaying approaches proposed here.
+Specimens originally collected as part of a surveillance program for some pathogen can be arranged into this format and used to fit a model of another pathogen.
+In a similar vein, regularly collected specimens used for drug screening programs can also be repurposed for this kind of fitting.
+Of course, researchers might collect specimens from a population with the express purpose of employing the assaying approaches proposed here.
 
-The ultimate goal of this work is to develop efficient algorithms to obtaining a fit model of the viral kinetics of a pathogen, starting from the matrix $\samplematrix$ whose values we have not yet observed. 
-There are two main types of algorithms we propose towards this end: the first locates infections within the sample matrix and the second fits a viral kinetics model to those infections.
+The ultimate goal of this work is to develop efficient algorithms for obtaining a fit model of the viral kinetics of a pathogen, starting from the matrix $\samplematrix$ whose values we have not yet observed. 
+There are two main types of algorithms we propose towards this end: the first locates infections within the specimen matrix and the second fits a viral kinetics model to those infections.
 
 Unless researchers specifically target individuals who they know are likely to become infected within a fixed period of time (an approach which incurs its own high expenses), $\samplematrix$ will be a sparse matrix.
-If we were to assay every sample in $\samplematrix$, most of the results will be negative, offering little information to our model.
+If we were to assay every specimen in $\samplematrix$, most of the results would be negative, offering little information to our model.
 That is, only a small proportion of the assays perfomed in the complete assaying case are informative.
 This suggests that we can locate the infections within $\samplematrix$ using far fewer than the $\numpeople * \numdays$ assays required by the complete testing approach.
-But how many tests are actually needed, and how should we distribute them among the samples?
+But how many tests are actually needed, and how should we distribute them among the specimens?
 
 \subsection{Infection Discovery}\label{sec:methods-infxdiscovery}
 The problem of infection discovery amounts to identifying continuous sequences of positive entries within the rows of $\samplematrix$.
@@ -208,15 +171,16 @@ Assume that the duration of each infection $\li$ is drawn from some continuous p
 
 
 The algorithm proceeds as follows.
-Within each row: pool the samples and apply a single assay to the pool. 
+Within each row: pool the specimens and apply a single assay to the pool. 
 For each row $i$ on which the assay returns a negative result, set $\samplematrixentry_{i,j} = 0$ for all $j$.
 This row does not contain an infection and can now be removed from consideration.
 For each row $i$ on which the assay returned a positive result, individually assay entries at an interval of $\lo$.
-That is, assay samples $\samplematrixentry_{i,0}, \samplematrixentry_{i,\lo}, \samplematrixentry_{i,2\lo}, \samplematrixentry_{i,3\lo}, \dots$. 
+That is, assay specimens $\samplematrixentry_{i,0}, \samplematrixentry_{i,\lo}, \samplematrixentry_{i,2\lo}, \samplematrixentry_{i,3\lo}, \dots$. 
+Figure \ref{fig:infection-discovery} illustrates the two phases of infection discovery.
 
 Both the accuracy of this approach and the cost reduction it offers can be expressed in closed form.
 We quantify the accuracy of the infection discovery algorithm by the probability that an arbitrary trajectory is not missed.
-An infection is missed if none of the samples taken during its duration are assayed by the algorithm.
+An infection is missed if none of the specimens taken during its duration are assayed by the algorithm.
 The probability that an arbitrary infection $i$ is missed by the infection discovery algorithm is described by the inequality
 \begin{equation}\label{eqn:miss}
     \prob(\text{miss } i) < \alpha - \frac{\alpha}{\lo} \expec \left[ \li | \li < \lo  \right].
@@ -227,7 +191,7 @@ The expected cost $C$ of running the infection discovery algorithm over matrix $
     \expec[C] = \numpeople \numdays \assaycost (\frac{1}{\numdays} + \frac{c}{\lo}).
 \end{equation}
 This reduces the cost of the brute force approach by a factor of $(\frac{1}{\numdays} + \frac{c}{\lo})$.
-Infection discovery gets cheaper as the number of individuals sampled increases and the ratio of the cumulative incidence to the sampling interval decreases.
+Infection discovery gets cheaper as the number of individuals from which specimens are collected increases and the ratio of the cumulative incidence to the assaying interval decreases.
 Derivations for Equations \ref{eqn:miss} and \ref{eqn:cost} can be found in Appendix \ref{sec:infx-disc}.
 
 We fit the BHM to the data obtained from infection discovery using the Stan statistical software, which performs Hamiltonian Monte Carlo.
@@ -236,16 +200,17 @@ We fit the BHM to the data obtained from infection discovery using the Stan stat
     \centering 
     \includegraphics[width=1\textwidth]{../fig/infection_discovery_fig.pdf}
     \caption{Diagram of the infection discovery process. 
-    Panel (a) illustrates the sample pooling phase and Panel (b) illustrates the interval sampling phase.} \label{fig:infection-discovery}
+    Panel (a) illustrates the specimen pooling phase and Panel (b) illustrates the interval assaying phase.} \label{fig:infection-discovery}
 \end{figure}
 
-\subsection{Adaptive Sampling}
-The BHM can also be fit via adpative sampling.
-The general framework is to perform infection discovery, fit the model, use that fit to select which samples to assay next, and fit again.
+\subsection{Adaptive Assaying}
+The BHM can also be fit via adpative assaying.
+The general framework is to perform infection discovery, fit the model, use that fit to select which specimens to assay next, and fit again.
 The assay-fit cycle can be performed iteratively, at the cost of reagants and both laboratory and computational time.
+This pipeline is illustrated in Figure \ref{fig:pipeline}.
 
-The central choice in designing the adaptive sampling approach is the choice of acquisition function.
-Our adaptive sampling algorithm assays at the timestamp which maximizes the differential entropy of the posterior predictive.
+The central choice in designing the adaptive assaying approach is the choice of acquisition function.
+Our adaptive assaying algorithm assays at the timestamp which maximizes the differential entropy of the posterior predictive.
 Let $\theta^{(i)} = (V^{(i)} , \Delta_p^{(i)}, \Delta_c^{(i)}, \psi^{(i)}, \sigma_\epsilon)$ be the vector containing the infection-level parameters for infection $i$, along with $\sigma_\epsilon$.
 The posterior predictive distribution, $p(y_t^{(i)} | \{y\})$, computes the probability that the observed value of infection $i$ at time $t$ is $y_t^{(i)}$, given all observations in the observed data.
 Then $p(y_t^{(i)} | \{y\}) = \int_{\theta^{(i)}} P(y_t^{(i)} | \theta^{(i)})P(\theta^{(i)} | \{y\}) d\theta^{(i)}$ which can be computed by numerical integration over the draws produced by HMC.
@@ -255,13 +220,13 @@ Then the differential entropy $H(y_t^{(i)} | \{y\})$ of the posterior predictive
     H(y_t^{(i)} | \{y\}) = \int_{-\infty}^{\infty} p(y_t^{(i)} | {y}) \log \frac{1}{p(y_t^{(i)} | {y})} dy_t^{(i)}.
 \end{equation*}
 This value is also computed by numerical integration.
-The acquisition function assays, for each infection, the un-assayed sample whose timestamp maximizes $H$.
-If $H$ is maximized at multiple samples, one is chosen uniformly at random.
+The acquisition function assays, for each infection, the un-assayed specimen whose timestamp maximizes $H$.
+If $H$ is maximized at multiple specimens, one is chosen uniformly at random.
 
-The adaptive sampling process proceeds as specified in Algorithm \ref{alg:adaptive}, returning the final fit $\Theta$.
+The adaptive assaying process proceeds as specified in Algorithm \ref{alg:adaptive}, returning the final fit $\Theta$.
 
 \begin{algorithm}
-\caption{Adaptive sampling}\label{alg:adaptive}
+\caption{Adaptive assaying}\label{alg:adaptive}
 \begin{algorithmic}[1]   % [1] numbers every line
     \State $\text{data} \gets$ \Call{infection\_discovery}{$M$}
     \State $\Theta \gets$ \Call{HMC}{\text{data}}
@@ -274,7 +239,7 @@ The adaptive sampling process proceeds as specified in Algorithm \ref{alg:adapti
 \end{algorithm}
 
 An upper bound on the entropy of the posterior predictive can be computed from the parameter posterior.
-Recall that if $X$ is a real-valued random variable with finite variance $\sigma^2$, then the differential entropy of $X$ has the upper bound $H(X) \leq \frac{1}{2} \log (2 \pi e \sigma^2)$ \cite{?}.
+Recall that if $X$ is a real-valued random variable with finite variance $\sigma^2$, then the differential entropy of $X$ has the upper bound $H(X) \leq \frac{1}{2} \log (2 \pi e \sigma^2)$ \cite{cover1991elements}.
 
 Therefore, 
 \begin{equation*}
@@ -326,64 +291,70 @@ which gives our upper bound on entropy of the posterior predictive
   \begin{figure}
       \centering 
       \includegraphics[width=1\textwidth]{../fig/pipeline.pdf}
-      \caption{The model fitting pipeline \vlr{(what about adaptive sampling?)}. In Phase (A), subjects provide saliva samples over several
-       days to create a matrix of samples with dimensions subjects by days. In Phase (B), sample 
-       pooling and interval sampling are used to identify the locations of infections in the 
-       matrix. This results in a series of partially sampled viral load trajectories. Using Hamiltonian 
+      \caption{The model fitting pipeline. In Phase (A), subjects provide saliva specimens over several
+       days to create a matrix of specimens with dimensions subjects by days. In Phase (B), specimen 
+       pooling and interval assaying are used to identify the locations of infections in the 
+       matrix. This results in a series of partially assayed viral load trajectories. Using Hamiltonian 
        Monte Carlo, the Bayesian hierarchical model specified in \ref{fig:bhm} is fit to the partially 
-       sampled trajectories. The fit model provides probability distributions over possible values of 
+       assayed trajectories. The fit model provides probability distributions over possible values of 
        the epidemiological parameters of the pathogen.} \label{fig:pipeline}
        
   \end{figure}
 
 \section{Results}
 
-
-
-\subsection{Infection Discovery}
-
 \subsection{Model Fitting}
 We evaluate the performance of our reduced-cost assaying approach with two experiments.
 In the first, we examine the relationship between the size of the assaying interval, the informativeness of the prior, and the fit obtained via Monte Carlo fitting of the BHM.
-In the second, we investigate the impact of adaptive assaying on the fit of sparsely assayed sample matrices.
+In the second, we investigate the impact of adaptive assaying on the fit of sparsely assayed specimen matrices.
 
-In the first experiment, 10 synthetic sample matrices are generated, each of which corresponds to an iteration over which we will average the results. 
-The true parameters used for generating the matrices are based on estimates of the viral kinetics parameters of SARS-CoV-2 [CITE].
-When generating synthetic sample matrices on which to test our assay approaches, we follow the BHM as a generative model.
+In the first experiment, 10 synthetic specimen matrices were generated, each of which corresponds to an iteration over which we will average the results. 
+The true parameters used for generating the matrices were based on estimates of the viral kinetics parameters of SARS-CoV-2 \cite{kissler2021viral}.
+When generating synthetic specimen matrices on which to test our assay approaches, we followed the BHM as a generative model.
 The one exception is the observation error outside the infectious period.
-We assume that when assaying a sample outside that period, the returned value will be 0, with no normally distributed error.
+We assumed that when assaying a specimen outside that period, the returned value will be 0, with no normally distributed error.
 This assumption is not reflected in the BHM used for fitting, as it would create a point mass at 0, making fitting via HMC difficult.
 
-The next step is collecting infection data from the sample matrix, via the infection discovery algorithm described in Section\ref{sec:methods-infxdiscovery}.
-When performing infection discovery on synthetic data, we assume arbitrarily many samples can be pooled together without sacrificing the accuracy of the binary test result.
-Finally, we fit the obtained infection data to the BHM via HMC in Stan. 
+The next step is collecting infection data from the specimen matrix, via the infection discovery algorithm described in Section \ref{sec:methods-infxdiscovery}.
+When performing infection discovery on synthetic data, we assumed arbitrarily many specimens can be pooled together without sacrificing the accuracy of the binary test result.
+Finally, we fit the obtained infection data to the BHM via HMC in Stan, using $\sigma_{prior}$ as the standard deviation on the priors from which the population means, $\mu_V, \mu_{\Delta_p^{(i)}},$ and $\mu_{\Delta_c^{(i)}}$, are drawn. 
 
 Figure \ref{fig:nonadaptive_results} shows the results of this experiment.
-With some stochastic variation, we observe a general increase in the magnitude of the signed bias as the sampling interval grows wider.
+With some stochastic variation, we observe a general increase in the magnitude of the signed bias as the assaying interval grows wider.
 Perhaps suprisingly, despite the fact that the priors used for this experiment are centered on the correct values from which the data was generated, less informative priors (that is, priors with higher values of $\sigma_{\text{prior}}$) generally correspond to slightly lower bias.
 This may be because less informative priors enable more thorough exploration of the parameter space.
 
 Examining a sample of draws produced by least biased iteration of HMC shows that they are all closely aligned with the underlying true trajectories.
 The most biased iteration shows more noisy alignment with the underlying truth, as well as some draws which are quite different from the actual trajectory.
 In these ``double peaked'' panels, the draws representing the incorrect trajectory represent roughly 25\% of the 100 randomly sampled HMC draws.
-Since the model is fit using 4 chains, these draws likely all correspond to the same unfortunate chain, which was initialized in an unlucky position and increased estimates of sampling error to compensate for it, rather than converging to the true trajectory.
-Convergence diagnostics, available in Figure \ref{fig:nonadaptive-supplementary} confirm that in this iteration of fitting, the chains were poorly mixed.
+Since the model is fit using 4 chains, these draws likely all correspond to the same unfortunate chain, which was initialized in an unlucky position and increased estimates of measurement error to compensate for it, rather than converging to the true trajectory.
+Convergence diagnostics, available in Figure \ref{fig:nonadaptive-supplementary}, confirm that in this iteration of fitting, the chains were poorly mixed.
+
+In the second experiment, we investigated the impact of adaptive assaying on fit for the parameters with highest bias in Figure \ref{fig:nonadaptive_results}.
+10 new synthetic specimen matrices were generated, again using the estimated SARS-CoV-2 parameters.
+For each matrix, infection discovery with $\lo = 5$ was performed and the output was used to run an initial fit of the BHM, using priors on the population means with standard deviation $\sigma_{\text{prior}} = 1$.
+Then, for each matrix, adaptive assaying was performed for 5 rounds, with each round adding one new point to every infection.
+The bias at each round of point addition is plotted in Figure \ref{fig:adaptive}.
+These results show that a single point acquisition results in a visually significantl reduction of bias, with the fit after the first point addition having an average of a 71\% reduction in bias across the three plotted parameters.
+The impact of further point acquisition appears to have an increasingly small impact on the estimation bias.
+On average, convergence diagnostics also improve as new points are added, though this trend is noisy (see Figure \ref{fig:adaptive-supplementary}).
+
 
 \begin{figure}
     \centering 
     \includegraphics[width=1\textwidth]{../fig/nonadaptive_experiment_plot.png}
     \caption{Performance of fitting the BHM to the outputs of infection discovery.
-    For 10 iterations, a synthetic 500 person by 500 day sample matrix is generated.
+    For 10 iterations, a synthetic 500 person by 500 day specimen matrix is generated.
     Then for 15 combinations of $\sigma_{\text{prior}}$ and $\ell_0$ values, infection discovery is performed and the model is fit to its output.
     The mean signed bias is then averaged over the 10 iterations.
-    For the cells with the highest and lowest bias, randomly chosen example infections and a sample of draws from the HMC fitting process are plotted.} \label{fig:nonadaptive_results}
+    For the cells with the highest and lowest bias, randomly chosen example infections and a specimen of draws from the HMC fitting process are plotted.} \label{fig:nonadaptive_results}
 \end{figure}
 
 \begin{figure}
     \centering 
     \includegraphics[width=1\textwidth]{../fig/adaptive_worst_cell.png}
     \caption{Impact of point acquisition on bias of parameter estimations.
-    10 synthetic 500 person by 500 day sample matrices were generated.
+    10 synthetic 500 person by 500 day specimen matrices were generated.
     The following process was performed on each matrix.
     Infection discovery with $\ell_0 = 5$ was performed on the matrix, and the output was fit to the BHM via HMC with all priors having standard deviation 1.
     Then 5 rounds of point acquisition were performed.
@@ -396,7 +367,7 @@ Convergence diagnostics, available in Figure \ref{fig:nonadaptive-supplementary}
 \subsection{Interpreting Error}
 We have shown that it is possible to reduce the cost of data collection while maintaining the quality of parameter estimates produced by the resulting model.
 Still, if some error is permitted, we can reduce costs even further.
-It is therefore important for investigators seeking to optimize sample collection and assaying to develop an understanding of how error scales with respect to their question.
+It is therefore important for investigators seeking to optimize specimen collection and assaying to develop an understanding of how error scales with respect to their question.
 To illustrate this, and to contextualize the error values presented in earlier sections of this paper, we provide the following two case studies.
 The first case study concerns a question of pathogen dynamics and statistical power, while the second case study concerns an effort to make optimal public health recommendations.
 
@@ -413,7 +384,7 @@ To investiate the impact of reduced assay rate on an investigator's ability to a
 We generated a synthetic matrix of infections, where the vaccination status of an individual is determined randomly.
 There are two separate models from which we generate the viral kinetics for vaccinated and unvaccinated individuals.
 The two models are identical except for the distributions from which peak viral load is drawn, which have different medians (5 for vaccinated individuals and 6 for unvaccinated individuals).
-If we assay every sample in the matrix, we can correctly determine that the two groups have different underlying peak viral load distributions.
+If we assay every specimen in the matrix, we can correctly determine that the two groups have different underlying peak viral load distributions.
 
 \begin{figure}
     \centering 
@@ -427,7 +398,7 @@ Notably, for values of $\lo$ less than or equal to 15, we are able to correctly 
 That is, with $1/15$ as many assays, the two groups can still be distinguished.
 We also plot the signed error of $\mu_V$ (posterior mean minus the generating value) for the two fit models for varying $\lo$.
 For some higher $\lo$ values for which the viral load question is correctly answered, the error of the actual parameter estimates is nontrivial.
-Therefore, if one wanted to both determine whether unvaccinated and vaccinated populations have significantly different peak viral loads \textit{and} provide accurate estimates of what those peak viral loads are, it would be advantageous to select a smaller sampling interval.
+Therefore, if one wanted to both determine whether unvaccinated and vaccinated populations have significantly different peak viral loads \textit{and} provide accurate estimates of what those peak viral loads are, it would be advantageous to select a smaller assaying interval.
 We note, however, that this interval length need not be 1; for $\lo = 4$, the errors of both the model fit to U and the model fit to V are similar to the errors achieved with complete assaying.
 
 This simulation demonstrates that key pathogen kinetics questions can be answered even when the parameter estimates are noisy.
@@ -435,8 +406,7 @@ This fact allows for a more extensive reduction in the cost of data collection.
 Still, for those questions that require more accurate estimates of epidemiological parameters, costs can be reduced (in this case, by a factor of 4), without sacrificing performance.
 
 In the second case study, we consider the task of selecting the optimal length of isolation for individuals infected with a given pathogen.
-To select isolation length, we optimize over testing effectiveness (TE) as defined by Middleton et al. in \cite{BLAH}.
-Details on the calculation of TE and the optimization process can be found in Appendix [BLAH].
+To select isolation length, we optimize over testing effectiveness (TE) as defined by Middleton et al. in \cite{middleton2024modeling}.
 The value of TE is computed using, among other information, a model of the viral kinetics of the pathogen.
 
 \begin{figure}
@@ -449,13 +419,32 @@ Figure \ref{fig:question2} shows the selected optimal length of isolation for va
 This figure highlights the impact of the sign of the error on the isolation recommendation.
 Negative error leads to isolation recommendations that are shorter than the true optimal, while positive error generates longer recommended lengths.
 Additionally, a lesser magnitude of negative signed error is necessary to alter the recomended length than of positive error.
-This brings a key dimension of cost optimization to light — two sampling approaches that cause the same magnitude of error on the parameter estimates, but in opposite directions, may not have the same impact on the researcher's ability to answer their question.
+This brings a key dimension of cost optimization to light — two assaying approaches that cause the same magnitude of error on the parameter estimates, but in opposite directions, may not have the same impact on the researcher's ability to answer their question.
 Just as the sign of the error on the clearance phase duration parameter causes varying impacts on the recommended isolation length, the direction in which we erroneously estimate optimal isolation length causes varying public health impacts.
 An isolation period that is too short will allow individuals who are still infectious to exit isolation too early, while a longer-than-necessary isolation period may result in an unecessary burden on the infected individual.
 Public health officials therefore may allow assaying optimization that biases estimates in one direction, but not the other.
 
-Of course, in the above case studies, we know the correct answer in advance, and can evaluate the performance of optimization efforts by determining whether the undersampled data produces the same result.
+Of course, in the above case studies, we know the correct answer in advance, and can evaluate the performance of optimization efforts by determining whether the underassayed data produces the same result.
 When collecting data with the goal of answering a novel question, the researcher must determine the sensitivity of their analysis process to parameter estimate error in advance.
+
+\section{Discussion}
+We have proposed an adaptive approach to fitting a Bayesian hierarchical model of viral kinetics which reduces assay costs.
+We show that, depending on one's research objective, assay costs can be reduced up to 15-fold.
+
+This work offers two main contributions.
+First, we propose a specific specimen collection approach to which our model fitting algorithms can be directly applied.
+Future viral kinetics research can leverage the study design and computational algorithms proposed in this paper to reduce assay costs.
+Second, we find that the assaying frequency required to obtain a reliable fit of a viral kinetics model is low.
+That is, the gold-standard daily assaying of the SARS-CoV-2 era is not required to model viral kinetics.
+Future viral kinetics research can use this fact to reduce specimen collection and assaying costs.
+In fact, for some research objectives, just one assay per infection is sufficient.
+
+Although our work evaluates a range of priors with varying informativeness, priors are always assumed to be centered on the correct value.
+That is, we consider uninformative priors, but not priors that are informative and incorrect.
+Future work could explore whether our proposed approach is robust to simultaneously strong and incorrect prior beliefs about the population parameters. 
+Additionally, we have restricted our focus to viruses whose dynamics follow a period of exponential proliferation followed by a period of exponential clearance.
+Generalizing our optimal assaying strategy to a wider range of viral kinetics functions would be a valuable extension of this work.
+
 
 \section{Acknowledgements}
 We thank Stephen Kissler for helpful discussions.
@@ -463,6 +452,54 @@ We thank Stephen Kissler for helpful discussions.
 \section{Appendix}
 
 \subsection{Parameterization}\label{appendix:parameterization}
+\vlr{[Added a bunch to this section from the main body. Needs editing.]}
+
+We seek to model the viral RNA concentration of specimens over time.
+Viral RNA concentration can be used to describe or estimate information like viral load and infectiousness  \cite{tom2020interpret}.
+The cycle threshold of a specimen is roughly the negative logarithm of the viral RNA concentration.
+The limit of detection (LOD) of an assay is the viral RNA concentration below which specimens will be identified as negative.
+For many infectious agents, viral RNA concentration increases during proliferation and decreases during clearance approximately exponentially.
+This corresponds to a two-phase linear model of Ct with negative slope during proliferation and positive slope during clearance.
+For simplicity, we model the value of the positive logarithm of viral RNA concentration over time.
+However, this value can easily be converted to the cycle threshold or the concentration of viral RNA.
+
+Our viral kinetics models will specify the value of $\omega$ (the logarithm of the amount by which viral RNA concentration exceeds zero) over time $t$.
+When the viral RNA concentration is less than the LOD, $\omega$ is equal to 0.
+Letting $\omega$ be the difference of viral concentration and LOD allows us to omit LOD from our equations.
+
+Observed values of $\omega$ increase linearly with $t$ until a peak value is reached and then decrease linearly with $t$.
+Two-phase (or segmented) regression can be used to fit models to data of this shape.
+A traditional parameterization of the two-phase linear model uses four parameters, a y-intercept $\alpha$, two slopes $\beta_1$ and $\beta_2$, and a breakpoint $\psi$ that specifies the time of peak concentration.
+When modeling viral kinetics, the value of $\alpha$ is simply equal to the LOD, so that $t = 0$ is the beginning of detectable infection.
+The equation for $\omega$ is
+\begin{equation*}
+    \omega(t) = \beta_1 t + \beta_2 t \mathbbm{1}\{t > \psi\}.
+\end{equation*}
+
+The two-phase linear model (sometimes called the ``tent function'') only learns from positive values.
+If the specimens are collected densely in the infected period, this may be an appropriate choice of parameterization.
+However, when we have only a small number of specimens from the infected period, negative assay results can provide valueable information.
+
+For empirical data, $\omega$ values are shaped like a tent only during detectable infection, outside of which they are all 0.
+The following model accounts for the pre- and post-infection periods:
+\begin{equation}\label{eqn:calendar-witch}
+    \omega(t) =
+        \begin{cases}
+            0 & t < \psi_1 \\
+            (t - \psi_1) \frac{V}{\psi_2 - \psi_1} & \text{if } \psi_1 \leq t < \psi_2 \\
+            V - (t - \psi_2) \frac{V}{\psi_3 - \psi_2}   & \text{if } \psi_2 \leq t < \psi_3 \\
+            0 & \psi_3 \leq t.
+        \end{cases}
+\end{equation}
+The three $\psi$ parameters are used to indicate the boundaries of the pre-infection period, the proliferation phase, the clearance phase, and the post-infection period.
+This parameterization enables learning from negative test results, but the parameters are not interchangeable over an ensemble of infections.
+For instance, if we fit two empirical trajectories to Equation \ref{eqn:calendar-witch} that are identical, but occured over different time periods, the values of the $\psi$ parameters would be different for each.
+
+In the BHM, each infection $i$ has its own parameters $V^{(i)}$, $\Delta_p^{(i)}$, and $\Delta_c^{(i)}$, each of which is drawn from a positive, non-centered population-level distribution.
+An observation from an infection at time $t$ is drawn from a normal distribution centered at $\omega(t)$ with standard deviation $\sigma_\epsilon$.
+Each infection also has a parameter $\psi^{(i)}$ which is used to reindex the data so that it is approximately centered at the peak of the infection.
+For each infection, $\psi^{(i)}$ is drawn from a distribution that is weakly centered at the midpoint of the infected window of record.
+
 An observation for individual $i$ at time $t$, denoted $Y_t^{(i)}$, is drawn from a Normal distribution with mean $\omega(t)$ with standard deviation $\sigma_\epsilon$.
 The value of $\omega(t)$ is computed using individual $i$'s individual-level parameters $V^{(i)}, \Delta_p^{(i)}, \Delta_c^{(i)}$, and $\psi^{(i)}$.
 For each infected individual, $V^{(i)}$ is drawn from a log-normal distribution, $\log V^{(i)} \sim \mathcal{N}\left(\log \mu_V, \, (\sigma_V / \mu_V)^2\right)$, so that $\mu_V$ is the median peak viral load across infections and $\sigma_V$ is, to first order, the standard deviation of peak viral load across infections.
@@ -489,7 +526,7 @@ We now consider the cost of performing infection discovery on $\samplematrix$.
 Suppose each assay costs $\assaycost$.
 Then the cost of the pooling step of the infection discovery algorithm is $\assaycost \numpeople$.
 Let $\rho$ be the number of positive rows, as identified by the pooling step.
-Then the cost of interval sampling on a single row is $\frac{\numdays}{\lo}\assaycost$, so the total cost of infection discovery is
+Then the cost of interval assaying on a single row is $\frac{\numdays}{\lo}\assaycost$, so the total cost of infection discovery is
 \begin{equation*}
     C = \numpeople \assaycost + \rho \frac{\numdays}{\lo}\assaycost.
 \end{equation*}
@@ -506,8 +543,16 @@ The expected cost of infection discovery is then
 \begin{figure}
     \centering 
     \includegraphics[width=1\textwidth]{../fig/nonadaptive_experiment_plot_supplementary.png}
-    \caption{.} \label{fig:nonadaptive-supplementary}
+    \caption{Convergence diagnostics for the parameter sweep over $\lo$ and $\sigma_{\text{prior}}$.} \label{fig:nonadaptive-supplementary}
 \end{figure}
+
+\begin{figure}
+    \centering 
+    \includegraphics[width=1\textwidth]{../fig/adaptive_worst_cell_supplementary.png}
+    \caption{Convergence diagnostics for adaptive assaying.} \label{fig:adaptive-supplementary}
+\end{figure}
+ 
+
 \bibliographystyle{unsrtnat}
 \bibliography{refs}
 \end{document}

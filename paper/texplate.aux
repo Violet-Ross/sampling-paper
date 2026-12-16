@@ -1,0 +1,83 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{perelson1996hiv}
+\citation{rong2012modeling}
+\citation{kissler2021viral}
+\citation{russell2024combined}
+\citation{ke2022longitudinal}
+\citation{kissler2023viral}
+\citation{russell2024combined}
+\citation{canini2011viral}
+\citation{singanayagam2022community}
+\citation{singanayagam2022community,kissler2021viral,ke2022longitudinal}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
+\newlabel{sec-intro}{{1}{1}{Introduction}{section.1}{}}
+\citation{canini2011viral}
+\citation{han2003d}
+\citation{kissler2023viral}
+\citation{eales2026modeling,sauter2026roles}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Study Design and Optimized Assay Approaches}{2}{section.2}\protected@file@percent }
+\newlabel{eqn:reindex-witch}{{1}{2}{Study Design and Optimized Assay Approaches}{equation.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces The function $\omega (t)$.}}{3}{figure.1}\protected@file@percent }
+\newlabel{fig:witch}{{1}{3}{The function $\omega (t)$}{figure.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces The Bayesian hierarchical model.}}{3}{figure.2}\protected@file@percent }
+\newlabel{fig:bhm}{{2}{3}{The Bayesian hierarchical model}{figure.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Infection Discovery}{4}{subsection.2.1}\protected@file@percent }
+\newlabel{sec:methods-infxdiscovery}{{2.1}{4}{Infection Discovery}{subsection.2.1}{}}
+\newlabel{eqn:miss}{{2}{4}{Infection Discovery}{equation.2}{}}
+\newlabel{eqn:cost}{{3}{4}{Infection Discovery}{equation.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Diagram of the infection discovery process. Panel (a) illustrates the specimen pooling phase and Panel (b) illustrates the interval assaying phase.}}{5}{figure.3}\protected@file@percent }
+\newlabel{fig:infection-discovery}{{3}{5}{Diagram of the infection discovery process. Panel (a) illustrates the specimen pooling phase and Panel (b) illustrates the interval assaying phase}{figure.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Adaptive Assaying}{5}{subsection.2.2}\protected@file@percent }
+\citation{cover1991elements}
+\@writefile{loa}{\contentsline {algorithm}{\numberline {1}{\ignorespaces Adaptive assaying}}{6}{algorithm.1}\protected@file@percent }
+\newlabel{alg:adaptive}{{1}{6}{Adaptive Assaying}{algorithm.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces The model fitting pipeline. In Phase (A), subjects provide saliva specimens over several days to create a matrix of specimens with dimensions subjects by days. In Phase (B), specimen pooling and interval assaying are used to identify the locations of infections in the matrix. This results in a series of partially assayed viral load trajectories. Using Hamiltonian Monte Carlo, the Bayesian hierarchical model specified in \ref {fig:bhm} is fit to the partially assayed trajectories. The fit model provides probability distributions over possible values of the epidemiological parameters of the pathogen.}}{7}{figure.4}\protected@file@percent }
+\newlabel{fig:pipeline}{{4}{7}{The model fitting pipeline. In Phase (A), subjects provide saliva specimens over several days to create a matrix of specimens with dimensions subjects by days. In Phase (B), specimen pooling and interval assaying are used to identify the locations of infections in the matrix. This results in a series of partially assayed viral load trajectories. Using Hamiltonian Monte Carlo, the Bayesian hierarchical model specified in \ref {fig:bhm} is fit to the partially assayed trajectories. The fit model provides probability distributions over possible values of the epidemiological parameters of the pathogen}{figure.4}{}}
+\citation{kissler2021viral}
+\@writefile{toc}{\contentsline {section}{\numberline {3}Results}{8}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Model Fitting}{8}{subsection.3.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Performance of fitting the BHM to the outputs of infection discovery. For 10 iterations, a synthetic 500 person by 500 day specimen matrix is generated. Then for 15 combinations of $\sigma _{\text  {prior}}$ and $\ell _0$ values, infection discovery is performed and the model is fit to its output. The mean signed bias is then averaged over the 10 iterations. For the cells with the highest and lowest bias, randomly chosen example infections and a specimen of draws from the HMC fitting process are plotted.}}{9}{figure.5}\protected@file@percent }
+\newlabel{fig:nonadaptive_results}{{5}{9}{Performance of fitting the BHM to the outputs of infection discovery. For 10 iterations, a synthetic 500 person by 500 day specimen matrix is generated. Then for 15 combinations of $\sigma _{\text {prior}}$ and $\ell _0$ values, infection discovery is performed and the model is fit to its output. The mean signed bias is then averaged over the 10 iterations. For the cells with the highest and lowest bias, randomly chosen example infections and a specimen of draws from the HMC fitting process are plotted}{figure.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Impact of point acquisition on bias of parameter estimations. 10 synthetic 500 person by 500 day specimen matrices were generated. The following process was performed on each matrix. Infection discovery with $\ell _0 = 5$ was performed on the matrix, and the output was fit to the BHM via HMC with all priors having standard deviation 1. Then 5 rounds of point acquisition were performed. The bias at each point addition step for each of the 10 matrices is plotted for parameters $\mu _V$, $\mu _{\Delta _p}$, $\mu _{\Delta _c}$.}}{9}{figure.6}\protected@file@percent }
+\newlabel{fig:adaptive}{{6}{9}{Impact of point acquisition on bias of parameter estimations. 10 synthetic 500 person by 500 day specimen matrices were generated. The following process was performed on each matrix. Infection discovery with $\ell _0 = 5$ was performed on the matrix, and the output was fit to the BHM via HMC with all priors having standard deviation 1. Then 5 rounds of point acquisition were performed. The bias at each point addition step for each of the 10 matrices is plotted for parameters $\mu _V$, $\mu _{\Delta _p}$, $\mu _{\Delta _c}$}{figure.6}{}}
+\citation{kissler2023viral}
+\citation{middleton2024modeling}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Interpreting Error}{10}{subsection.3.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Case Study 1.}}{11}{figure.7}\protected@file@percent }
+\newlabel{fig:question1}{{7}{11}{Case Study 1}{figure.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Case Study 2.}}{12}{figure.8}\protected@file@percent }
+\newlabel{fig:question2}{{8}{12}{Case Study 2}{figure.8}{}}
+\citation{tom2020interpret}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Discussion}{13}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5}Acknowledgements}{13}{section.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6}Appendix}{13}{section.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Parameterization}{13}{subsection.6.1}\protected@file@percent }
+\newlabel{appendix:parameterization}{{6.1}{13}{Parameterization}{subsection.6.1}{}}
+\newlabel{eqn:calendar-witch}{{4}{14}{Parameterization}{equation.4}{}}
+\bibstyle{unsrtnat}
+\bibdata{refs}
+\bibcite{perelson1996hiv}{{1}{1996}{{Perelson et~al.}}{{Perelson, Neumann, Markowitz, Leonard, and Ho}}}
+\bibcite{rong2012modeling}{{2}{2012}{{Rong et~al.}}{{Rong, Ribeiro, and Perelson}}}
+\bibcite{kissler2021viral}{{3}{2021}{{Kissler et~al.}}{{Kissler, Fauver, Mack, Olesen, Tai, Shiue, Kalinich, Jednak, Ott, Vogels, et~al.}}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Accuracy and Cost of Infection Discovery}{15}{subsection.6.2}\protected@file@percent }
+\newlabel{sec:infx-disc}{{6.2}{15}{Accuracy and Cost of Infection Discovery}{subsection.6.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}Model Fitting}{15}{subsection.6.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Convergence diagnostics for the parameter sweep over $\ell _0$ and $\sigma _{\text  {prior}}$.}}{16}{figure.9}\protected@file@percent }
+\newlabel{fig:nonadaptive-supplementary}{{9}{16}{Convergence diagnostics for the parameter sweep over $\lo $ and $\sigma _{\text {prior}}$}{figure.9}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces Convergence diagnostics for adaptive assaying.}}{16}{figure.10}\protected@file@percent }
+\newlabel{fig:adaptive-supplementary}{{10}{16}{Convergence diagnostics for adaptive assaying}{figure.10}{}}
+\bibcite{russell2024combined}{{4}{2024}{{Russell et~al.}}{{Russell, Townsley, Abbott, Hellewell, Carr, Chapman, Pung, Quilty, Hodgson, Fowler, et~al.}}}
+\bibcite{ke2022longitudinal}{{5}{2022}{{Ke et~al.}}{{Ke, Martinez, Smith, Gibson, Achenbach, McFall, Qi, Jacob, Dembele, Bundy, et~al.}}}
+\bibcite{kissler2023viral}{{6}{2023}{{Kissler et~al.}}{{Kissler, Hay, Fauver, Mack, Tai, Anderson, Ho, Grubaugh, and Grad}}}
+\bibcite{canini2011viral}{{7}{2011}{{Canini and Carrat}}{{}}}
+\bibcite{singanayagam2022community}{{8}{2022}{{Singanayagam et~al.}}{{Singanayagam, Hakki, Dunning, Madon, Crone, Koycheva, Derqui-Fernandez, Barnett, Whitfield, Varro, et~al.}}}
+\bibcite{han2003d}{{9}{2003}{{Han and Chaloner}}{{}}}
+\bibcite{eales2026modeling}{{10}{2026}{{Eales et~al.}}{{Eales, McCaw, and Shearer}}}
+\bibcite{sauter2026roles}{{11}{2026}{{Sauter et~al.}}{{Sauter, Kleynhans, Moyes, McMorrow, Treurnicht, Hellferscee, von Gottberg, Wolter, Buys, Maake, et~al.}}}
+\bibcite{cover1991elements}{{12}{1991}{{Cover}}{{}}}
+\bibcite{middleton2024modeling}{{13}{2024}{{Middleton and Larremore}}{{}}}
+\bibcite{tom2020interpret}{{14}{2020}{{Tom and Mina}}{{}}}
+\gdef \@abspage@last{17}

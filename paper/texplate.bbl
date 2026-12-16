@@ -1,0 +1,77 @@
+\begin{thebibliography}{14}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Perelson et~al.(1996)Perelson, Neumann, Markowitz, Leonard, and Ho]{perelson1996hiv}
+Alan~S Perelson, Avidan~U Neumann, Martin Markowitz, John~M Leonard, and David~D Ho.
+\newblock Hiv-1 dynamics in vivo: virion clearance rate, infected cell life-span, and viral generation time.
+\newblock \emph{Science}, 271\penalty0 (5255):\penalty0 1582--1586, 1996.
+
+\bibitem[Rong et~al.(2012)Rong, Ribeiro, and Perelson]{rong2012modeling}
+Libin Rong, Ruy~M Ribeiro, and Alan~S Perelson.
+\newblock Modeling quasispecies and drug resistance in hepatitis c patients treated with a protease inhibitor.
+\newblock \emph{Bulletin of mathematical biology}, 74\penalty0 (8):\penalty0 1789--1817, 2012.
+
+\bibitem[Kissler et~al.(2021)Kissler, Fauver, Mack, Olesen, Tai, Shiue, Kalinich, Jednak, Ott, Vogels, et~al.]{kissler2021viral}
+Stephen~M Kissler, Joseph~R Fauver, Christina Mack, Scott~W Olesen, Caroline Tai, Kristin~Y Shiue, Chaney~C Kalinich, Sarah Jednak, Isabel~M Ott, Chantal~BF Vogels, et~al.
+\newblock Viral dynamics of acute sars-cov-2 infection and applications to diagnostic and public health strategies.
+\newblock \emph{PLoS biology}, 19\penalty0 (7):\penalty0 e3001333, 2021.
+
+\bibitem[Russell et~al.(2024)Russell, Townsley, Abbott, Hellewell, Carr, Chapman, Pung, Quilty, Hodgson, Fowler, et~al.]{russell2024combined}
+Timothy~W Russell, Hermaleigh Townsley, Sam Abbott, Joel Hellewell, Edward~J Carr, Lloyd~AC Chapman, Rachael Pung, Billy~J Quilty, David Hodgson, Ashley~S Fowler, et~al.
+\newblock Combined analyses of within-host sars-cov-2 viral kinetics and information on past exposures to the virus in a human cohort identifies intrinsic differences of omicron and delta variants.
+\newblock \emph{PLoS Biology}, 22\penalty0 (1):\penalty0 e3002463, 2024.
+
+\bibitem[Ke et~al.(2022)Ke, Martinez, Smith, Gibson, Achenbach, McFall, Qi, Jacob, Dembele, Bundy, et~al.]{ke2022longitudinal}
+Ruian Ke, Pamela~P Martinez, Rebecca~L Smith, Laura~L Gibson, Chad~J Achenbach, Sally McFall, Chao Qi, Joshua Jacob, Etienne Dembele, Camille Bundy, et~al.
+\newblock Longitudinal analysis of sars-cov-2 vaccine breakthrough infections reveals limited infectious virus shedding and restricted tissue distribution.
+\newblock In \emph{Open Forum Infectious Diseases}, volume~9, page ofac192. Oxford University Press, 2022.
+
+\bibitem[Kissler et~al.(2023)Kissler, Hay, Fauver, Mack, Tai, Anderson, Ho, Grubaugh, and Grad]{kissler2023viral}
+Stephen~M Kissler, James~A Hay, Joseph~R Fauver, Christina Mack, Caroline~G Tai, Deverick~J Anderson, David~D Ho, Nathan~D Grubaugh, and Yonatan~H Grad.
+\newblock Viral kinetics of sequential sars-cov-2 infections.
+\newblock \emph{Nature Communications}, 14\penalty0 (1):\penalty0 6206, 2023.
+
+\bibitem[Canini and Carrat(2011)]{canini2011viral}
+Laetitia Canini and Fabrice Carrat.
+\newblock Viral kinetics studies on influenza: when and how many times are nasal samples to be collected?
+\newblock \emph{Influenza and Other Respiratory Viruses}, 5:\penalty0 144--147, 2011.
+
+\bibitem[Singanayagam et~al.(2022)Singanayagam, Hakki, Dunning, Madon, Crone, Koycheva, Derqui-Fernandez, Barnett, Whitfield, Varro, et~al.]{singanayagam2022community}
+Anika Singanayagam, Seran Hakki, Jake Dunning, Kieran~J Madon, Michael~A Crone, Aleksandra Koycheva, Nieves Derqui-Fernandez, Jack~L Barnett, Michael~G Whitfield, Robert Varro, et~al.
+\newblock Community transmission and viral load kinetics of the sars-cov-2 delta (b. 1.617. 2) variant in vaccinated and unvaccinated individuals in the uk: a prospective, longitudinal, cohort study.
+\newblock \emph{The lancet infectious diseases}, 22\penalty0 (2):\penalty0 183--195, 2022.
+
+\bibitem[Han and Chaloner(2003)]{han2003d}
+Cong Han and Kathryn Chaloner.
+\newblock D-and c-optimal designs for exponential regression models used in viral dynamics and other applications.
+\newblock \emph{Journal of Statistical Planning and inference}, 115\penalty0 (2):\penalty0 585--601, 2003.
+
+\bibitem[Eales et~al.(2026)Eales, McCaw, and Shearer]{eales2026modeling}
+Oliver Eales, James~M McCaw, and Freya~M Shearer.
+\newblock Modeling of h5n1 influenza virus kinetics during dairy cattle infection suggests the timing of infectiousness.
+\newblock \emph{PLoS Biology}, 24\penalty0 (1):\penalty0 e3003586, 2026.
+
+\bibitem[Sauter et~al.(2026)Sauter, Kleynhans, Moyes, McMorrow, Treurnicht, Hellferscee, von Gottberg, Wolter, Buys, Maake, et~al.]{sauter2026roles}
+Molly~K Sauter, Jackie Kleynhans, Jocelyn Moyes, Meredith~L McMorrow, Florette~K Treurnicht, Orienka Hellferscee, Anne von Gottberg, Nicole Wolter, Amelia Buys, Lorens Maake, et~al.
+\newblock The roles of pre-season immunity, age, viral shedding, and community exposures in shaping influenza household transmission dynamics.
+\newblock \emph{Nature communications}, 2026.
+
+\bibitem[Cover(1991)]{cover1991elements}
+Thomas~M Cover.
+\newblock Elements of information theory.
+\newblock \emph{Wiley Interscience google schola}, 2:\penalty0 2--14, 1991.
+
+\bibitem[Middleton and Larremore(2024)]{middleton2024modeling}
+Casey Middleton and Daniel~B Larremore.
+\newblock Modeling the transmission mitigation impact of testing for infectious diseases.
+\newblock \emph{Science Advances}, 10\penalty0 (24):\penalty0 eadk5108, 2024.
+
+\bibitem[Tom and Mina(2020)]{tom2020interpret}
+Michael~R Tom and Michael~J Mina.
+\newblock To interpret the sars-cov-2 test, consider the cycle threshold value, 2020.
+
+\end{thebibliography}
